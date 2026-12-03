@@ -102,8 +102,12 @@ def read_experiment_folder(root: Path) -> pd.DataFrame:
     """Discover a MorphoBricks experiment folder and validate it as a metadata table.
 
     See :func:`~opticalflow3d_profiler.discovery.discover_experiment` for the layout rules.
+    Preprocessing's discovery warnings are kept in ``attrs["discovery_warnings"]``.
     """
-    return validate_metadata(discover_experiment(root))
+    found = discover_experiment(root)
+    table = validate_metadata(found)
+    table.attrs["discovery_warnings"] = list(found.attrs.get("discovery_warnings", []))
+    return table
 
 
 def replicate_counts(table: pd.DataFrame) -> pd.DataFrame:

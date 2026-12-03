@@ -192,6 +192,8 @@ class LoadStep:
         if results.is_relative_to(root):
             raise InputError("The results folder must be outside the experiment folder.")
         metadata = read_experiment_folder(root)
+        for warning in metadata.attrs.get("discovery_warnings", []):
+            print("⚠️", warning)
         self.session.metadata, self.session.results_root = metadata, results
         design = metadata.groupby(["condition", "biological_repeat"]).size().unstack(fill_value=0)
         print(f"{len(metadata)} fields of view (images). Fields of view per condition and repeat:")
@@ -232,12 +234,12 @@ class LoadStep:
         axes = self.axes.value.strip().upper()
         spec = ImageSpec(self.session.header.path, axes, self.calibration())
         validate_image(spec, self.session.header)
-        table = check_headers(self.session.metadata, axes)
-        problems = header_problems(table)
+        table, issues = check_headers(self.session.metadata, axes)
+        problems = header_problems(table, issues)
         if problems:
             display(table[table["problem"] != ""])
             raise InputError("Some images cannot be processed: " + " | ".join(problems[:5]))
-        for note in header_notes(table):
+        for note in header_notes(table, issues):
             print("•", note)
         dims = dimensions(spec, self.session.header)
         self.session.spec = spec
