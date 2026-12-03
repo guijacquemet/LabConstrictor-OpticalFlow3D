@@ -219,5 +219,5 @@ def test_a_y_only_calibration_difference_is_noted_in_section_1(tmp_path):
                          resolution=(2.0, y_resolution),
                          metadata={"axes": "TZYX", "unit": "um", "spacing": 1.0})  # fmt: skip
         rows.append({"image_path": str(path), "source_relative_path": name})
-    table, issues = check_headers(pd.DataFrame(rows), "TZYX")
-    assert any("calibrations differ" in n for n in header_notes(table, issues))
+    table = check_headers(pd.DataFrame(rows), "TZYX")
+    assert any("calibrations differ" in n for n in header_notes(table))

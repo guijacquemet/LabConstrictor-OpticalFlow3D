@@ -65,14 +65,12 @@ to the Welcome notebook, which tells you whether a newer notebook version exists
 2. *(Optional)* The first cell checks the notebook's version: give the repository URL
    (`https://github.com/guijacquemet/LabConstrictor-OpticalFlow3D`) and click **Test Connection**.
 3. Run **Section 0 → Install**. On Colab it installs the app from GitHub together with the
-   pinned versions of MorphoCoverage, morphobricks-normalization, morphobricks-preprocessing and
-   tqdm (a minute or two):
+   pinned versions of MorphoCoverage, morphobricks-normalization and tqdm (a minute or two):
    ```
    pip install "git+https://github.com/guijacquemet/LabConstrictor-OpticalFlow3D" \
      "morphocoverage @ git+https://github.com/CellMigrationLab/MorphoCoverage@209b9be40a14aef5a5e244a8d031a4828f1e96ef" \
      "tqdm==4.70.1" \
-     "morphobricks-normalization @ git+https://github.com/CellMigrationLab/morphobricks-normalization.git@v0.10.0" \
-     "morphobricks-preprocessing @ git+https://github.com/CellMigrationLab/morphobricks-preprocessing.git@v0.10.0"
+     "morphobricks-normalization @ git+https://github.com/CellMigrationLab/morphobricks-normalization@26112a5b5019d3c1af91450aeabf623a05d6ba36"
    ```
    It ends by printing `Ready.`
 4. *(Optional)* Run **Mount Google Drive (Colab only)** to reach your images. Your Drive then
@@ -128,8 +126,7 @@ Then run the notebook from Section 0. Outside Colab, the **Install** cell only p
 |---|---|
 | OpticalFlow3D (vendored, unchanged) | commit `6b88604` of aicjanelia/OpticalFlow3D; the app refuses to run if the file's SHA-256 differs |
 | MorphoCoverage | commit `209b9be40a14aef5a5e244a8d031a4828f1e96ef` |
-| morphobricks-normalization | release `v0.10.0` |
-| morphobricks-preprocessing | release `v0.10.0` (image headers; contract §20) |
+| morphobricks-normalization | commit `26112a5b5019d3c1af91450aeabf623a05d6ba36` |
 | Python | 3.11.13 |
 
 Every run records the versions it actually used (Python, platform, each dependency with its Git
@@ -239,11 +236,8 @@ pixel type, number of series, file size, calibration, notes). You then type the 
   file is refused too. The refusal starts with `axes_contradict_header`. Fix the file's metadata instead (for example, re-save it in Fiji with
   the correct hyperstack dimensions).
 - One axis order is confirmed for the **whole run**. On **Confirm**, every image header of the
-  experiment is checked against it (headers only, no pixels read), and all headers together with
-  MorphoBricks preprocessing's header checks (Z allowed): unreadable files, several series,
-  different pixel types, axis arrangements or channel counts stop the run; different image sizes,
-  plane counts or pixel sizes are listed as notes. If any image cannot be processed, the table of
-  problem images is shown and nothing is computed.
+  experiment is checked against it (headers only, no pixels read). If any image cannot be
+  processed, the table of problem images is shown and nothing is computed.
 
 ### 4. Calibration
 
