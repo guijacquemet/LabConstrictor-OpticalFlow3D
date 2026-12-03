@@ -192,6 +192,8 @@ class LoadStep:
         if results.is_relative_to(root):
             raise InputError("The results folder must be outside the experiment folder.")
         metadata = read_experiment_folder(root)
+        for warning in metadata.attrs.get("discovery_warnings", []):
+            print("⚠️", warning)
         self.session.metadata, self.session.results_root = metadata, results
         design = metadata.groupby(["condition", "biological_repeat"]).size().unstack(fill_value=0)
         print(f"{len(metadata)} fields of view (images). Fields of view per condition and repeat:")

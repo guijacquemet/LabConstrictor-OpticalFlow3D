@@ -72,7 +72,7 @@ def test_layout_errors_are_refused(tmp_path, files, code):
 def test_system_files_are_ignored_and_empty_experiment_refused(tmp_path):
     touch(tmp_path / ".DS_Store")
     touch(tmp_path / "ctrl" / "Thumbs.db")
-    with pytest.raises(InputError, match="No TIFF image"):
+    with pytest.raises(InputError, match="no_images|No TIFF image"):
         discover_experiment(tmp_path)
     touch(tmp_path / "ctrl" / "f1.tif")
     assert len(discover_experiment(tmp_path)) == 1
@@ -83,3 +83,24 @@ def test_position_id_follows_morphobricks():
     assert position_id("A.TIFF") == "A"
     with pytest.raises(InputError):
         position_id(".tif")
+
+
+def test_ome_zarr_images_are_refused(tmp_path):
+    zarr = tmp_path / "ctrl" / "f1.ome.zarr"
+    (zarr / "0").mkdir(parents=True)
+    (zarr / ".zattrs").write_text('{"multiscales": [{"datasets": [{"path": "0"}]}]}')
+    (zarr / ".zgroup").write_text('{"zarr_format": 2}')
+    touch(tmp_path / "ctrl" / "f2.tif")
+    with pytest.raises(InputError, match="unsupported_image|not a TIFF"):
+        discover_experiment(tmp_path)
+
+
+def test_discovery_warnings_reach_section_1(tmp_path):
+    # Preprocessing's non-blocking warnings (here an empty folder and a non-image file) are
+    # kept for section 1 instead of being dropped.
+    touch(tmp_path / "ctrl" / "f1.tif")
+    touch(tmp_path / "ctrl" / "notes.txt")
+    (tmp_path / "drug").mkdir()
+    table = read_experiment_folder(tmp_path)
+    warnings = " ".join(table.attrs["discovery_warnings"])
+    assert "empty_folder" in warnings and "non_tiff_file" in warnings
