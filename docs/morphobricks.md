@@ -2,13 +2,14 @@
 
 [:arrow_left: Documentation index](index.md)
 
-The profiler follows the MorphoBricks experiment folder layout and feature column names
-(reimplemented from the sources below), and hands the condition statistics and the report to
-**MorphoCoverage, a dependency** pinned to a commit (all MIT licence, CellMigrationLab).
+The profiler uses MorphoBricks preprocessing (a dependency) for the experiment folder layout and
+image headers, follows MorphoFeature's feature column names (reimplemented: MorphoFeature is not
+a dependency), and hands the condition statistics and the report to **MorphoCoverage, a
+dependency** pinned to a commit (all MIT licence, CellMigrationLab).
 
 | Convention | Source | Commit | Profiler module |
 |---|---|---|---|
-| Folder layout, labels, `position_id` | morphobricks-preprocessing `docs/contract.md` §1, `discovery.py`, `image_names.py` | `7cfe8e4` (2026-11-22) | `discovery.py` |
+| Folder layout, labels, `position_id` | morphobricks-preprocessing `discover_experiment`, `position_id`, `check_identity_text` (contract §1), **imported** | release `v0.10.0` (2026-12-03) | `discovery.py` (turns the result into the profiler's table; refuses OME-Zarr) |
 | Image headers: axes, shape, pixel type, physical sizes; experiment-wide header checks | morphobricks-preprocessing `inspect_tiff`, `header_axes`, `check_metadata(files, allow_z=True)` (contract §20), **imported** | release `v0.10.0` (2026-12-03) | `image_io.py`, `experiment_check.py` |
 | Feature column names | MorphoFeature `src/morphofeature/naming.py` (decision D09) | `7537a06` (2026-11-22) | `naming.py` |
 | Condition statistics and report | MorphoCoverage (`report`, `html_report`), **imported** | `209b9be` (2026-11-18) | `coverage.py` |
@@ -38,6 +39,9 @@ The profiler follows the MorphoBricks experiment folder layout and feature colum
   - links that leave the experiment folder;
   - OME-Zarr images.
 - These are ignored: dot-files, `Thumbs.db`, `desktop.ini` and `__MACOSX`.
+- Preprocessing's warnings (for example an empty folder, a file that is not an image, or a folder
+  inside the experiment named like a masks folder, whose files would be analysed as images) do
+  not stop the run; they are printed in section 1.
 - Videos have a single channel (a C axis of length 1 is accepted; more channels are refused).
 - Masks are not used: there is no masks folder and no `mask_path`. The foreground is an
   intensity threshold, or none (whole image).

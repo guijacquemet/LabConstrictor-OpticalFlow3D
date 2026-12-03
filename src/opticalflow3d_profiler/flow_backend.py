@@ -46,7 +46,6 @@ from .validation import (
     resolve_flow_mode,
 )
 
-COMPONENTS = ("vx", "vy", "vz", "rel")
 MANIFEST_NAME = "flow_manifest.json"
 BYTES_PER_VOXEL_PEAK = 288
 """Peak working memory of upstream ``calc_flow3D`` per voxel of one Z-stack.
