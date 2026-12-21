@@ -9,11 +9,11 @@ dependency** pinned to a commit (all MIT licence, CellMigrationLab).
 
 | Convention | Source | Commit | Profiler module |
 |---|---|---|---|
-| Folder layout, labels, `position_id` | morphobricks-preprocessing `discover_experiment`, `position_id`, `check_identity_text` (contract §1), **imported** | release `v0.10.0` (2026-12-03) | `discovery.py` (turns the result into the profiler's table; refuses OME-Zarr) |
-| Image headers: axes, shape, pixel type, physical sizes; experiment-wide header checks | morphobricks-preprocessing `inspect_tiff`, `header_axes`, `check_metadata(files, allow_z=True)` (contract §20), **imported** | release `v0.10.0` (2026-12-03) | `image_io.py`, `experiment_check.py` |
+| Folder layout, labels, `position_id` | morphobricks-preprocessing `discover_experiment`, `position_id`, `check_identity_text` (contract §1), **imported** | release `v0.11.3` | `discovery.py` (turns the result into the profiler's table; refuses OME-Zarr) |
+| Image headers: axes, shape, pixel type, physical sizes; experiment-wide header checks | morphobricks-preprocessing `inspect_tiff`, `header_axes`, `check_metadata(files, allow_z=True)` (contract §20), **imported** | release `v0.11.3` | `image_io.py`, `experiment_check.py` |
 | Feature column names | MorphoFeature `src/morphofeature/naming.py` (decision D09) | `7537a06` (2026-11-22) | `naming.py` |
 | Condition statistics and report | MorphoCoverage (`report`, `html_report`), **imported** | `209b9be` (2026-11-18) | `coverage.py` |
-| Brightness trend and corrections | morphobricks-normalization `time_series` (contract §3.7, plan N72), **imported** | release `v0.10.0` (2026-12-02; `time_series` unchanged since v0.8.0) | `brightness.py` (central frame of each flow window as the reference) |
+| Brightness trend and corrections | morphobricks-normalization `time_series` (contract §3.7, plan N72), **imported** | release `v0.12.1` (`time_series` unchanged since v0.8.0; settings changed in v0.12, not used here) | `brightness.py` (central frame of each flow window as the reference) |
 
 ## Experiment folder
 
