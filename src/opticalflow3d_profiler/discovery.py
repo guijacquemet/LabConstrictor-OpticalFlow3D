@@ -1,7 +1,7 @@
 """Find the fields of view of a MorphoBricks experiment folder (I/O, names only).
 
 The folder rules are MorphoBricks preprocessing's own (``discover_experiment``, contract §1),
-used directly: preprocessing is a dependency (release v0.10.0). The layout is::
+used directly: preprocessing is a dependency (release v0.11.3). The layout is::
 
     <experiment root>/<condition>/<biological repeat>/<technical repeat>/<image>.tif
 
