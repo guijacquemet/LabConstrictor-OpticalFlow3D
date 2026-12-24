@@ -7,11 +7,14 @@ Guidance for AI agents and people changing this repository.
 - `src/opticalflow3d_profiler/`: the package. One job per module:
   - **pure:** `config`, `validation`, `flow_features`, `feature_dictionary`, `temporal_features`,
     `experiment`, `naming`, `brightness`, `foreground`, `synthetic`;
-  - **I/O:** `image_io`, `discovery`, `experiment_check`, `flow_backend`, `flow_store`, `results`,
+  - **I/O:** `image_io`, `discovery`, `experiment_check`, `preprocessed_run`, `flow_backend`, `flow_store`, `results`,
     `analysis`, `coverage` (MorphoCoverage input and report), `figures`, `qc_export`;
   - **orchestration:** `pipeline`, `demo`;
   - **UI:** `notebook_ui` (sections 1-2), `notebook_analysis_ui` (sections 3-4 and the demo),
     `progress` (tqdm bars), `report_link` (opens the report in a new tab).
+- `src/opticalflow3d_profiler/morphobricks_consumer.toml`: what the profiler accepts from a
+  MorphoBricks preprocessing run, registered by `package_data` and `entry_points` in `setup.py`
+  (app-specific lines: keep them when the template changes `setup.py`).
 - `src/opticalflow3d_profiler/_upstream/calc_flow.py`: an **unchanged** copy of OpticalFlow3D at
   commit `6b88604`. Never edit it: `flow_backend.upstream_identity` checks its SHA-256. To update
   it, replace the file, change the pin and hash in `_upstream/__init__.py` and `README.md`, and

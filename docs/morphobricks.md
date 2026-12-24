@@ -46,10 +46,38 @@ dependency** pinned to a commit (all MIT licence, CellMigrationLab).
 - Masks are not used: there is no masks folder and no `mask_path`. The foreground is an
   intensity threshold, or none (whole image).
 - The MorphoBricks description files (`morphobricks.toml`, `experiment_design.csv`) are not
-  read.
+  read from an experiment folder.
 
 From Python, a metadata table with the same columns plus `image_path` is accepted by
 `experiment.validate_metadata` (a pandas DataFrame); the notebook reads experiment folders only.
+
+## Reading a preprocessing run (Python only, experimental)
+
+> Needs a morphobricks-preprocessing later than v0.11.3. The app pins v0.11.3, which does not hand
+> Z-stacks to other tools, so the notebook does not offer this yet.
+
+`preprocessed_run.py` opens a finished preprocessing run instead of an experiment folder:
+
+```python
+source = open_preprocessed_run("preprocessing_output")
+settings = RunSettings(axes=source.axes, calibration=source.calibration, ...)
+run_experiment(source.metadata, settings, run_dir, source=source)
+```
+
+- The labels, axes and calibration are those the run recorded, and the pixels are read through
+  preprocessing's `RunInputs`. The results are the same as from the files.
+- The profiler declares what it accepts in `morphobricks_consumer.toml`: single-channel Z-stack
+  time-lapses with X, Y and Z sizes. Preprocessing checks this with `--consumer opticalflow3d`.
+- The declaration cannot express two needs, which the profiler checks itself: a known frame
+  interval, and enough time points for the time window (7 with the default `tSig = 1`).
+- One unsuitable image refuses the whole run, and so do images with different axis orders or
+  calibrations. Nothing is dropped.
+- The images and the run are checked again after the last read. If one changed, no table is
+  written.
+- `run_manifest.json` records the run's folder, the SHA-256 of its manifest and the preprocessing
+  version that read it.
+- The repeat groups confirmed in preprocessing are not used yet: the pairing is still confirmed in
+  the design step.
 
 ## Feature tables and column names
 

@@ -27,6 +27,7 @@ from .flow_store import FlowResult, open_result, verify_result
 from .foreground import describe, threshold_frame
 from .image_io import ImageHeader, dimensions, file_identity, inspect_tiff, read_frames
 from .naming import ColumnNames
+from .preprocessed_run import PreprocessedRun
 from .progress import Tracker
 from .results import (
     claim_run,
@@ -280,6 +281,7 @@ def process_fov(
     reuse_from: Path | None = None,
     flow_only: bool = False,
     tracker: Tracker | None = None,
+    source: PreprocessedRun | None = None,
 ) -> FovOutcome:
     """Run optical flow and feature extraction for one metadata row.
 
@@ -297,6 +299,8 @@ def process_fov(
         Stop after the optical flow (status ``flow complete``).
     tracker
         Optional progress display (nested bars of this field of view).
+    source
+        Preprocessing run to read the pixels through; ``None`` reads the file directly.
 
     Returns
     -------
@@ -315,6 +319,8 @@ def process_fov(
     try:
         spec = ImageSpec(Path(row["image_path"]), settings.axes, settings.calibration)
         header = inspect_tiff(spec.path)
+        if source is not None:
+            header = replace(header, read_volume=source.volume_reader(row["image_path"]))
         warnings = calibration_warnings(header, settings.calibration)
         dims = dimensions(spec, header)
         warnings += [
@@ -468,6 +474,7 @@ def run_experiment(
     progress: Callable[[str], None] | None = None,
     flow_only: bool = False,
     tracker: Tracker | None = None,
+    source: PreprocessedRun | None = None,
 ) -> dict[str, object]:
     """Process every field of view of a validated metadata table into a run folder.
 
@@ -495,6 +502,10 @@ def run_experiment(
     tracker
         Optional progress display (:mod:`~opticalflow3d_profiler.progress`): one bar over
         the fields of view, nested bars over each one's flow windows and feature frames.
+    source
+        The preprocessing run ``metadata`` comes from
+        (:func:`~opticalflow3d_profiler.preprocessed_run.open_preprocessed_run`): its images are
+        read through it, and are checked again before any table is written.
 
     Returns
     -------
@@ -504,9 +515,12 @@ def run_experiment(
     Raises
     ------
     InputError
-        When the run folder already holds a run.
+        When the run folder already holds a run, or ``source`` does not match the metadata and
+        settings or changed while it was processed.
     """
     settings = checked_settings(settings, flow_only)
+    if source is not None:
+        source.check(metadata, settings)
     claim_run(run_dir)  # after the settings checks, which write nothing
     handler = logging.FileHandler(run_dir / "logs" / "run.log", encoding="utf-8")
     LOG.addHandler(handler)
@@ -518,13 +532,17 @@ def run_experiment(
     try:
         for row in metadata.to_dict("records"):
             (progress or LOG.info)(f"Processing {row['fov_uid']}...")
-            outcomes.append(process_fov(row, settings, run_dir, reuse_from, flow_only, tracker))
+            outcomes.append(
+                process_fov(row, settings, run_dir, reuse_from, flow_only, tracker, source)
+            )
             (progress or LOG.info)(f"{row['fov_uid']}: {outcomes[-1].status['status']}")
             stage.update(f"{row['position_id']}: {outcomes[-1].status['status']}")
     finally:
         stage.close()
         LOG.removeHandler(handler)
         handler.close()
+    if source is not None:
+        source.refuse_changed()  # after the last read, before any table is written
     rows = [r for o in outcomes for r in o.rows]
     frame_table = pd.DataFrame(rows)
     if not frame_table.empty:
@@ -546,6 +564,7 @@ def run_experiment(
         "settings": record(settings),
         "calibration_issues": [i.message for i in check_calibration(settings.calibration)],
         "reuse_from": relative(reuse_from, run_dir) if reuse_from else None,
+        "source": source.record(run_dir) if source is not None else None,
         "fovs": [o.status for o in outcomes],
         "outputs": {
             "precision": settings.flow.output_dtype,

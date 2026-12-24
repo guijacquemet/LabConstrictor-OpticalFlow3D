@@ -52,6 +52,9 @@ setup(
     project_urls={"Source": f"https://github.com/{REPOSITORY}"} if REPOSITORY else {},
     package_dir={"": "src"},
     packages=find_packages(where="src"),
+    # App-specific (not in the template): what morphobricks-preprocessing reads to know this consumer.
+    package_data={"opticalflow3d_profiler": ["morphobricks_consumer.toml"]},
+    entry_points={"morphobricks.consumers": ["opticalflow3d = opticalflow3d_profiler"]},
     python_requires=">=3.11",
     install_requires=read_requirements(),
 )

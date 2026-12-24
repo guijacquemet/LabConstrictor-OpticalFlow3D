@@ -28,3 +28,31 @@ jobs:
         run: python -m ipykernel install --user --name python3
       - name: Ruff, code rules and tests
         run: python tools/check_profiler.py
+
+  # Reading a MorphoBricks preprocessing run needs a preprocessing later than the app's pin
+  # (v0.11.3 does not hand over Z-stacks). Tested against one commit of its main branch until
+  # the next release; then change the app's pin and remove this job.
+  preprocessing-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@7f4fc3e22c37d6ff65e88745f38bd3157c663f7c # v4
+        with:
+          python-version: '3.11'
+      - name: Install the application dependencies and the check tools
+        run: pip install -r tools/requirements-checks.txt
+      - name: Install the later preprocessing and the profiler
+        run: |
+          pip install --no-deps "morphobricks-preprocessing @ git+https://github.com/CellMigrationLab/morphobricks-preprocessing.git@d93de61f3e6b43c6d96d49459e4b14f0d33a67d7"
+          pip install --no-deps .
+      - name: The installed package registers its consumer manifest
+        working-directory: ${{ runner.temp }}
+        run: >-
+          python -I -c "from importlib import metadata, resources;
+          (entry,) = metadata.entry_points(group='morphobricks.consumers', name='opticalflow3d');
+          assert resources.files(entry.value).joinpath('morphobricks_consumer.toml').is_file()"
+      - name: Tests
+        run: |
+          python -c "from opticalflow3d_profiler.preprocessed_run import supports_volumes as s; assert s()"
+          python -m pytest tests/profiler/test_preprocessed_run.py -q

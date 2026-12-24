@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import math
 import xml.etree.ElementTree as ET
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
@@ -67,6 +68,9 @@ class ImageHeader:
         pages, whose ``Y`` and ``X`` only say where rows and columns are stored).
     metadata
         Preprocessing's ``TiffMetadata`` of the file, for the experiment-wide header checks.
+    read_volume
+        Reads the ZYX volume of a time point through a preprocessing run
+        (:mod:`~opticalflow3d_profiler.preprocessed_run`); ``None`` reads the file directly.
     """
 
     path: Path
@@ -80,6 +84,7 @@ class ImageHeader:
     notes: tuple[str, ...] = ()
     axes_named: bool = True
     metadata: object = field(default=None, compare=False, repr=False)
+    read_volume: Callable[[int], np.ndarray] | None = field(default=None, compare=False, repr=False)
 
     @property
     def axes_ambiguous(self) -> bool:
@@ -320,6 +325,8 @@ def read_frames(spec: ImageSpec, header: ImageHeader, frames: list[int]) -> np.n
         Array of shape ``(len(frames), Z, Y, X)`` in the file's pixel type (unchanged).
     """
     validate_image(spec, header)
+    if header.read_volume is not None:
+        return np.stack([header.read_volume(t) for t in frames])
     axes = spec.axes.upper()
     outer_axes, outer_shape = axes[:-2], header.shape[:-2]
     dims = dimensions(spec, header)

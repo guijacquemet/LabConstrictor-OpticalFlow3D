@@ -1,0 +1,15 @@
+# What the profiler accepts from a MorphoBricks preprocessing run (Spec ADR 0009).
+# The format cannot state a shortest movie or a required frame interval: preprocessed_run.py
+# checks both.
+schema = "morphobricks-consumer"
+schema_version = 1
+consumer = "opticalflow3d"
+display_name = "OpticalFlow3D Profiler"
+
+[dimensions]
+multichannel_support = false
+rgb_support = false
+time_support = true
+volume_support = "volumes"
+mixed_volume_support = false
+requires_calibration = ["x", "y", "z"]
