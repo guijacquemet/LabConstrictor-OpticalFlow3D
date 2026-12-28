@@ -71,8 +71,8 @@ to the Welcome notebook, which tells you whether a newer notebook version exists
    pip install "git+https://github.com/guijacquemet/LabConstrictor-OpticalFlow3D" \
      "morphocoverage @ git+https://github.com/CellMigrationLab/MorphoCoverage@209b9be40a14aef5a5e244a8d031a4828f1e96ef" \
      "tqdm==4.70.1" \
-     "morphobricks-normalization @ git+https://github.com/CellMigrationLab/morphobricks-normalization.git@558731826aa9f887921547f30e0ec6295fafc9e3" \
-     "morphobricks-preprocessing @ git+https://github.com/CellMigrationLab/morphobricks-preprocessing.git@v0.11.3"
+     "morphobricks-normalization @ git+https://github.com/CellMigrationLab/morphobricks-normalization.git@672a1c9a2fcac71912c4b83a0c5652a0cef36400" \
+     "morphobricks-preprocessing @ git+https://github.com/CellMigrationLab/morphobricks-preprocessing.git@v0.12.0"
    ```
    It ends by printing `Ready.`
 4. *(Optional)* Run **Mount Google Drive (Colab only)** to reach your images. Your Drive then
@@ -128,8 +128,8 @@ Then run the notebook from Section 0. Outside Colab, the **Install** cell only p
 |---|---|
 | OpticalFlow3D (vendored, unchanged) | commit `6b88604` of aicjanelia/OpticalFlow3D; the app refuses to run if the file's SHA-256 differs |
 | MorphoCoverage | commit `209b9be40a14aef5a5e244a8d031a4828f1e96ef` |
-| morphobricks-normalization | release `v0.12.1` (commit `5587318`) |
-| morphobricks-preprocessing | release `v0.11.3` (image headers; contract §20) |
+| morphobricks-normalization | release `v0.13.0` (commit `672a1c9`) |
+| morphobricks-preprocessing | release `v0.12.0` (image headers and planes; contract §20) |
 | Python | 3.11.13 |
 
 Every run records the versions it actually used (Python, platform, each dependency with its Git
@@ -199,7 +199,6 @@ Rules:
 | `duplicate_position_id` | Two images of one leaf folder have the same name ignoring case (`fov1.tif` and `FOV1.tiff`). | Rename one of them. |
 | `reserved_folder_name` | A folder named `single` in another case (`Single`), or beside other folders. | `single` is accepted only in lower case and as the only folder in its place. |
 | `image_named_as_mask` | An image is named as a mask of another image of the same folder (`fov1_mask.tif` beside `fov1.tif`; also `_masks`, `_cp_masks`, `_labels`, `_label`, `_seg`, `_segmentation`). | Masks are not used: remove the file from the experiment. |
-| `link_outside_folder` | A symbolic link points outside the experiment folder. | Copy the data into the experiment folder. |
 | `... is below the technical-repeat level (max 3 levels)` | More than three folder levels. | Flatten the folder tree. |
 | `OME-Zarr images are not supported` | A `.zarr` entry. | Convert to OME-TIFF. |
 | `No TIFF image was found in a leaf folder` | Empty experiment, or a wrong path. | Check the folder. |
