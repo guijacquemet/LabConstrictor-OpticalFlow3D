@@ -104,3 +104,19 @@ def test_discovery_warnings_reach_section_1(tmp_path):
     table = read_experiment_folder(tmp_path)
     warnings = " ".join(table.attrs["discovery_warnings"])
     assert "empty_folder" in warnings and "non_tiff_file" in warnings
+
+
+def test_a_link_out_of_the_experiment_is_read_with_a_warning(tmp_path):
+    # Preprocessing v0.12.0: such a link is followed and named, no longer refused.
+    image = touch(tmp_path / "elsewhere" / "f1.tif")
+    (tmp_path / "experiment" / "ctrl").mkdir(parents=True)
+    (tmp_path / "experiment" / "ctrl" / "f1.tif").symlink_to(image)
+    table = discover_experiment(tmp_path / "experiment")
+    assert labels(table) == [("ctrl", "single", "single", "f1")]
+    assert "link_outside_folder" in " ".join(table.attrs["discovery_warnings"])
+
+
+def test_a_slide_file_is_refused(tmp_path):
+    touch(tmp_path / "ctrl" / "f1.svs")
+    with pytest.raises(InputError, match="unsupported_image"):
+        discover_experiment(tmp_path)
