@@ -1,9 +1,12 @@
-"""Read-only TIFF and OME-TIFF access with tifffile (I/O).
+"""Read-only TIFF and OME-TIFF access with MorphoBricks preprocessing's readers (I/O).
 
 :func:`inspect_tiff` reads the header only. :func:`read_frames` reads just the planes of
 the requested time points, page by page, so the whole movie is never held in
-memory. Calibration found in a header is returned as a *suggestion* for the user to
-confirm; it is never applied silently, and missing values stay ``None``.
+memory. tifffile is used directly only for what preprocessing does not report: the format's
+name and the sizes a header gives without a unit.
+
+Calibration found in a header is returned as a *suggestion* for the user to confirm; it is
+never applied silently, and missing values stay ``None``.
 """
 
 from __future__ import annotations
@@ -318,19 +321,25 @@ def read_frames(spec: ImageSpec, header: ImageHeader, frames: list[int]) -> np.n
     -------
     numpy.ndarray
         Array of shape ``(len(frames), Z, Y, X)`` in the file's pixel type (unchanged).
+
+    Raises
+    ------
+    InputError
+        When the image is refused, or preprocessing's ``read_plane`` cannot read a plane.
     """
     validate_image(spec, header)
-    axes = spec.axes.upper()
-    outer_axes, outer_shape = axes[:-2], header.shape[:-2]
     dims = dimensions(spec, header)
-    planes = []
-    for t in frames:
-        for z in range(dims["Z"]):
-            position = {"T": t, "Z": z, "C": 0}
-            planes.append(np.ravel_multi_index([position[a] for a in outer_axes], outer_shape))
-    with tifffile.TiffFile(header.path) as tif:
-        data = tif.asarray(key=[int(p) for p in planes], series=0)
-    return data.reshape(len(frames), dims["Z"], dims["Y"], dims["X"])
+    mapping = preprocessing.AxisMapping(header.header_axes, spec.axes.strip().upper())
+    data = np.empty(
+        (len(frames), dims["Z"], dims["Y"], dims["X"]), np.dtype(header.dtype).newbyteorder("=")
+    )
+    try:
+        for i, t in enumerate(frames):
+            for z in range(dims["Z"]):
+                data[i, z] = preprocessing.read_plane(header.path, mapping, z=z, t=t).pixels
+    except (preprocessing.PlaneReadError, preprocessing.PlaneMemoryError) as error:
+        raise InputError(f"{header.path.name} could not be read: {error}") from error
+    return data
 
 
 def file_identity(path: Path) -> dict[str, object]:

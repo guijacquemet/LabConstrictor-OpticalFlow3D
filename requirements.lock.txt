@@ -1,7 +1,7 @@
 # Lock file of requirements.txt: every package the installer installs with pip, with its exact version.
-# Written by .tools/python/lock_requirements.py (uv 0.14.0, universal resolution for Python 3.11.13); do not edit it by hand.
+# Written by .tools/python/lock_requirements.py (uv 0.13.3, universal resolution for Python 3.11.13); do not edit it by hand.
 # It is written again only when requirements.txt, the Python or JupyterLab version changes (see the fingerprint below).
-# lock-input: sha256:b05a229264655c31ae65a167c1b2860f3348e3f875c75ce3d4e4066a9ced1aac
+# lock-input: sha256:ed4453e79cbdf0c0a21d3f2fc03791d46fb6201db7fdead85080138bb2481a82
 
 asttokens==3.0.2
 charset-normalizer==3.5.3
@@ -27,8 +27,8 @@ kiwisolver==1.5.1
 llvmlite==0.50.0
 matplotlib==3.10.3
 matplotlib-inline==0.2.2
-morphobricks-normalization @ git+https://github.com/CellMigrationLab/morphobricks-normalization.git@558731826aa9f887921547f30e0ec6295fafc9e3
-morphobricks-preprocessing @ git+https://github.com/CellMigrationLab/morphobricks-preprocessing.git@v0.11.3  # resolved: git+https://github.com/CellMigrationLab/morphobricks-preprocessing.git@79c1ea6c15663d07726541279b5478e03bc91f16
+morphobricks-normalization @ git+https://github.com/CellMigrationLab/morphobricks-normalization.git@672a1c9a2fcac71912c4b83a0c5652a0cef36400
+morphobricks-preprocessing @ git+https://github.com/CellMigrationLab/morphobricks-preprocessing.git@v0.12.0  # resolved: git+https://github.com/CellMigrationLab/morphobricks-preprocessing.git@8b69aa4ac9be4b4abc4fc1b1a83f6191b5df41a9
 morphocoverage @ git+https://github.com/CellMigrationLab/MorphoCoverage@209b9be40a14aef5a5e244a8d031a4828f1e96ef
 natsort==8.4.0
 numba==0.68.1
@@ -43,7 +43,7 @@ psutil==7.2.2 ; sys_platform != 'android' and sys_platform != 'cygwin' and sys_p
 ptyprocess==0.7.0 ; sys_platform != 'emscripten' and sys_platform != 'win32'
 pure-eval==0.2.4
 pyarrow==27.0.0
-pygments==2.21.0
+pygments==2.21.1
 pynndescent==0.8.2
 pyparsing==3.3.4
 python-dateutil==4.0.0

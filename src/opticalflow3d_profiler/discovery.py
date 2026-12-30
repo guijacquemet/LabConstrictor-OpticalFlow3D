@@ -1,7 +1,7 @@
 """Find the fields of view of a MorphoBricks experiment folder (I/O, names only).
 
 The folder rules are MorphoBricks preprocessing's own (``discover_experiment``, contract §1),
-used directly: preprocessing is a dependency (release v0.11.3). The layout is::
+used directly: preprocessing is a dependency (release v0.12.0). The layout is::
 
     <experiment root>/<condition>/<biological repeat>/<technical repeat>/<image>.tif
 
@@ -11,7 +11,7 @@ used directly: preprocessing is a dependency (release v0.11.3). The layout is::
   is identified by condition, biological repeat, technical repeat and ``position_id``.
 - Every structural error preprocessing reports (``tiff_outside_leaf``,
   ``reserved_folder_name``, ``case_conflict``, ``invalid_name``, ``duplicate_position_id``,
-  images named as masks, links outside the folder, ...) is refused with its code and message.
+  images named as masks, ...) is refused with its code and message.
 
 This module only turns preprocessing's result into the profiler's table. It also refuses
 OME-Zarr images, which this tool does not read. Nothing is read from image contents here,
@@ -25,12 +25,13 @@ from pathlib import Path, PurePosixPath
 
 import morphobricks_preprocessing as preprocessing
 import pandas as pd
-from morphobricks_preprocessing.image_names import is_tiff_name
 
 from .validation import InputError
 
 LEVELS = ("condition", "biological_repeat", "technical_repeat")
 FOV_KEY = (*LEVELS, "position_id")
+READ_SUFFIXES = (".tif", ".tiff")
+"""The image files this tool reads; preprocessing also finds OME-Zarr and Aperio SVS."""
 
 
 def position_id(name: str) -> str:
@@ -92,10 +93,10 @@ def discover_experiment(root: Path) -> pd.DataFrame:
     for leaf in found.leaves:
         for relative in leaf.images:
             name = PurePosixPath(relative).name
-            if not is_tiff_name(name):
+            if not name.lower().endswith(READ_SUFFIXES):
                 raise InputError(
-                    f"unsupported_image: {relative} is not a TIFF file (OME-Zarr is not read "
-                    "by this tool); export it as TIFF or OME-TIFF."
+                    f"unsupported_image: {relative} is not a TIFF file (OME-Zarr and "
+                    "Aperio SVS are not read by this tool); export it as TIFF or OME-TIFF."
                 )
             record = dict(zip(LEVELS, leaf.labels, strict=True))
             record["position_id"] = position_id(name)

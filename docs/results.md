@@ -66,7 +66,7 @@ everything needed to trace a number back:
 |---|---|
 | `kind`, `format_version`, `stage` | `opticalflow3d_profiler.run`, version 1, `optical flow and features` |
 | `started`, `finished` | UTC times |
-| `environment` | App version, Python, platform, and the version of each dependency (numpy, scipy, tifffile, pandas, matplotlib, ipywidgets, natsort, tqdm, morphocoverage, morphobricks-normalization, umap-learn, scikit-learn), with the Git commit when installed from Git |
+| `environment` | App version, Python, platform, and the version of each dependency (numpy, scipy, tifffile, pandas, matplotlib, ipywidgets, natsort, tqdm, morphocoverage, morphobricks-normalization, morphobricks-preprocessing, umap-learn, scikit-learn), with the Git commit when installed from Git |
 | `profiler` | `version`, number of modules, and `source_sha256`: a SHA-256 over every Python module of the app, so two different implementations never share an identity even without a version change |
 | `upstream` | OpticalFlow3D repository, commit and SHA-256 of `calc_flow.py` |
 | `settings` | Axes, calibration, optical-flow parameters (with the **resolved** flow mode), feature settings, foreground, foreground name |

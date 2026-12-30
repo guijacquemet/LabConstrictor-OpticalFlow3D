@@ -80,6 +80,28 @@ def test_read_frames_keeps_dtype(imagej_file):
     np.testing.assert_array_equal(out, stack[[4, 1]])
 
 
+@pytest.mark.parametrize("options", [
+    {"imagej": True, "metadata": {"axes": "TZYX"}},  # big-endian file, native values
+    {"compression": "zlib", "metadata": {"axes": "TZYX"}, "ome": True},
+    {"photometric": "minisblack"},
+])  # fmt: skip
+def test_planes_from_preprocessing_equal_the_stored_values(tmp_path, moving_movie, options):
+    _, stack = moving_movie
+    path = tmp_path / "movie.tif"
+    tifffile.imwrite(path, stack, **options)
+    out = read_frames(ImageSpec(path, "TZYX"), inspect_tiff(path), [8, 0, 3])
+    assert out.dtype == stack.dtype and out.dtype.isnative
+    np.testing.assert_array_equal(out, stack[[8, 0, 3]])
+
+
+def test_a_plane_that_cannot_be_read_is_refused_by_name(imagej_file):
+    path, _ = imagej_file
+    header = inspect_tiff(path)
+    path.write_bytes(b"not a TIFF file")  # damaged after its header was read
+    with pytest.raises(InputError, match="fov.tif could not be read"):
+        read_frames(ImageSpec(path, "TZYX"), header, [0])
+
+
 def test_other_axis_orders(tmp_path):
     data = np.random.default_rng(0).integers(0, 999, (3, 8, 1, 6, 7)).astype(np.uint16)
     path = tmp_path / "zt.tif"

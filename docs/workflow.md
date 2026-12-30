@@ -381,7 +381,7 @@ Only the Linux x86-64 installer is built. Use Google Colab or a Python install
 | `The results folder must be outside the experiment folder.` | Results would be written inside your data. | Choose a folder outside the experiment folder. |
 | `The experiment folder … does not exist.` | Wrong path (on Colab, Drive not mounted). | Check the path; on Colab, mount Drive and use `/content/gdrive/MyDrive/...`. |
 | `No TIFF image was found in a leaf folder of …` | No `.tif`/`.tiff` in a leaf folder. | Check the folder and the file extensions. |
-| `tiff_outside_leaf`, `invalid_name`, `case_conflict`, `duplicate_position_id`, `reserved_folder_name`, `image_named_as_mask`, `link_outside_folder`, `… max 3 levels`, `OME-Zarr images are not supported` | The folder breaks a layout rule. | See [What is refused](getting_started.md#what-is-refused). |
+| `tiff_outside_leaf`, `invalid_name`, `case_conflict`, `duplicate_position_id`, `reserved_folder_name`, `image_named_as_mask`, `… max 3 levels`, `OME-Zarr images are not supported` | The folder breaks a layout rule. | See [What is refused](getting_started.md#what-is-refused). |
 | `Load the experiment first.` | You clicked *Another example image* or *Confirm* before *Load the experiment*. | Click **1. Load the experiment** first. |
 | `… could not be read as a TIFF file: …` | Corrupt or non-TIFF file with a TIFF extension. | Re-export the file, or remove it from the experiment. |
 
