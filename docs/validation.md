@@ -84,6 +84,22 @@ Runtime (earlier measurement, before the MorphoCoverage report replaced the PCA)
 whole demo (12 fields of view, flow, features, QC figures and a second feature extraction),
 0.47 GB peak RSS, on a 4-vCPU VM. The MorphoCoverage report adds about 20 s.
 
+## Stored values
+
+Two sets of drawn movies with a known movement (`tests/profiler/drawn_movies.py`) have their values
+stored in `tests/profiler/reference_values.json`. The tests compare every feature with them, to
+1 part in 10⁹, and the copied method's checksum is checked as before.
+
+| Movie | Calculation | True sideways speed (µm/min) | Measured | Share |
+|---|---|---|---|---|
+| thin, slow | 2D, slice by slice | 0.0090 | 0.0087 | 96 % |
+| thin, fast | 2D, slice by slice | 0.0240 | 0.0227 | 95 % |
+| deep, flat | 3D | 0.325 | 0.237 | 73 % |
+| deep, rising | 3D | 0.325 | 0.233 | 72 % |
+
+Depth speed in "deep, rising": true 0.26 µm/min, measured 0.27. In "deep, flat": true 0, measured
+-0.01.
+
 ## First real crop: brightness change (day6_wt_5-1, 15 × 11 × 256 × 256)
 
 The movie brightens 2.8× over 15 time points (+3 % to +11 % per frame). On the raw data, the
