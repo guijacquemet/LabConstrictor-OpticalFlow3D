@@ -59,14 +59,15 @@ and `whole` without one.
 | Do they move in depth? | `experimental_vz_mean_um_per_min`, only with `depth_speed = true` |
 
 The `qc_` columns are checks, not results: compare them between conditions before you read a
-difference in speed. Larger cells (`qc_object_mean_voxels`) or a movie that gets brighter
+difference in speed. Larger cells (`qc_object_mean_voxels`, the mean size of the bright objects;
+cells that touch count as one) or a movie that gets brighter
 (`qc_brightness_change_per_frame`) can look like faster movement. `qc_reliable_fraction` is the
 share of the region that was measured, and stays near 0.1 with the default settings.
 
 ## What the speeds are
 
-- **2D calculation: close to the true speed** on drawn movies (93 to 97 %).
-- **3D calculation: not the true speed** (70 to 77 %), and the share depends on the size of the
+- **2D calculation: close to the true speed** on drawn movies (93 to 96 %).
+- **3D calculation: not the true speed** (67 to 82 %), and the share depends on the size of the
   cells. Compare conditions; do not quote the speed itself.
 - `calculation = "auto"` uses 2D for movies without Z and when the slices are more than 3 pixel
   sizes apart, else 3D. `qc_calculation` says which one was used.
@@ -89,7 +90,7 @@ features = [
   "DNA__Foreground__regional_speed_cv",
 ]
 readout = "DNA__Foreground__speed_xy_median_um_per_min"
-control = {condition = "control"}
+control = {condition = "ctrl"}
 fovs = "fields.csv"
 ```
 
