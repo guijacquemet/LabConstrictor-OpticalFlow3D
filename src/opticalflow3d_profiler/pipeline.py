@@ -9,8 +9,9 @@ identity and file hashes are verified (:func:`~opticalflow3d_profiler.flow_store
 from __future__ import annotations
 
 import logging
+import math
 import traceback
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
@@ -241,16 +242,22 @@ def brightness_reason(recorded: dict[str, object]) -> str:
     return "undefined: the central frame's mean intensity is not above 0"
 
 
+def marked_brightness_change(changes: Iterable[float | None]) -> float:
+    """Return the largest change of a movie's time points, or 0 when none needs a warning.
+
+    The sign is left out, so a movie that brightens and then dims is found too.
+    """
+    largest = max((abs(c) for c in changes if c is not None and math.isfinite(c)), default=0.0)
+    return largest if largest > WARNING_CHANGE_PER_FRAME else 0.0
+
+
 def brightness_warning(result: FlowResult, equalised: bool) -> str:
     """Return a warning when the global brightness changes markedly, or an empty string."""
     if not brightness_qc_current(result):
         return "Brightness QC not reused: " + STALE_BRIGHTNESS_QC + "."
-    changes = [
-        abs(o["brightness_change_per_frame"])
-        for o in result.manifest.get("outputs", [])
-        if o.get("brightness_change_per_frame") is not None
-    ]
-    if not changes or max(changes) <= WARNING_CHANGE_PER_FRAME:
+    outputs = result.manifest.get("outputs", [])
+    change = marked_brightness_change(o.get("brightness_change_per_frame") for o in outputs)
+    if not change:
         return ""
     advice = (
         "brightness equalisation was applied to the optical-flow input"
@@ -258,7 +265,7 @@ def brightness_warning(result: FlowResult, equalised: bool) -> str:
         else "optical flow reads part of it as motion; consider brightness equalisation"
     )
     return (
-        f"The global brightness changes by up to {max(changes):.1%} per frame ({advice}). "
+        f"The global brightness changes by up to {change:.1%} per frame ({advice}). "
         "Compare qc_brightness_change_per_frame between conditions."
     )
 

@@ -39,9 +39,10 @@ from .flow_backend import estimate_resources, flow_window
 from .flow_features import VelocityScale, frame_features, velocity_scale
 from .foreground import threshold_frame
 from .image_io import TIME_UNIT_TO_MINUTE
+from .pipeline import marked_brightness_change
 from .results import write_csv, write_json
 from .temporal_features import aggregate_fov, fov_dictionary
-from .validation import InputError, output_frame_map, resolve_flow_mode
+from .validation import InputError, check_time_and_depth, output_frame_map, resolve_flow_mode
 
 KEY = ("condition", "biological_repeat", "technical_repeat", "position_id")
 MODES = {"auto": "auto", "2d": "xy_per_slice", "3d": "xyz"}
@@ -186,11 +187,10 @@ def prepare(inputs: RunInputs, chosen: Sequence[object], plan_: Plan) -> Plan:
     if plan_.depth and flow.mode != "xyz":
         reason = "the 2d calculation measures no movement in depth"
         raise _setting("depth_speed", reason, 'Use false, or calculation = "3d".')
-    short = {
-        path: f"{fov.t_count} time point(s); at least {flow.window_length} are needed"
-        for path, fov in fovs.items()
-        if fov.t_count < flow.window_length
-    }
+    short, thin = {}, {}
+    for path, fov in fovs.items():
+        for issue in check_time_and_depth(fov.t_count, fov.z_count, flow):
+            (short if issue.severity == "error" else thin)[path] = issue.message
     if len(short) == len(fovs):
         most = max(f.t_count for f in fovs.values())
         reason = (
@@ -203,24 +203,33 @@ def prepare(inputs: RunInputs, chosen: Sequence[object], plan_: Plan) -> Plan:
         flow=flow,
         calibrations=calibrations,
         too_short=short,
-        warnings=(*_warnings(calibrations, short), *_memory_warning(inputs, fovs, flow)),
+        warnings=(
+            *_warnings(calibrations, short, thin, plan_.depth),
+            *_memory_warning(inputs, fovs, flow),
+        ),
     )
 
 
 def _warnings(
     calibrations: Mapping[str, Calibration],
     short: Mapping[str, str],
+    thin: Mapping[str, str],
+    depth: bool,
 ) -> list[str]:
     """Return what to tell before measuring; refuse movies that do not share one unit."""
     found = []
     units = {path: velocity_scale(c) for path, c in calibrations.items()}
-    if len({(s.lateral_unit, s.axial_unit) for s in units.values()}) > 1:
-        without = sorted(p for p, c in calibrations.items() if not c.complete)
-        raise CalibrationRefusedError(
-            f"CALIBRATION_REFUSED: {len(without)} of {len(units)} movies have no pixel size or no "
-            f"time step in their header (first: {without[0]}), so the speeds of this run have no "
-            "common unit. Correct these files, or make them a run of their own."
-        )
+    needed = {"lateral_unit": "pixel size or no time step"}
+    if depth:
+        needed["axial_unit"] = "distance between slices"
+    for unit, missing in needed.items():
+        without = sorted(p for p, scale in units.items() if getattr(scale, unit) != "µm/min")
+        if 0 < len(without) < len(units):
+            raise CalibrationRefusedError(
+                f"CALIBRATION_REFUSED: {len(without)} of {len(units)} movies have no {missing} in "
+                f"their header (first: {without[0]}), so the speeds of this run have no common "
+                "unit. Correct these files, or make them a run of their own."
+            )
     if next(iter(units.values())).lateral_unit == "px/frame":
         steps = all(c.frame_interval is not None for c in calibrations.values())
         found.append(
@@ -231,6 +240,11 @@ def _warnings(
     if short:
         listed = ", ".join(sorted(short))
         found.append(f"{len(short)} movie(s) are too short and give no row: {listed}.")
+    if thin:
+        found.append(
+            f"{len(thin)} movie(s) have few slices for the 3d calculation, so movement in depth is "
+            f"uncertain: {', '.join(sorted(thin))}. {next(iter(thin.values()))}"
+        )
     return found
 
 
@@ -264,7 +278,10 @@ def _frames(
 
 
 def _measure_movie(inputs: RunInputs, selection: object, plan_: Plan) -> list[dict[str, object]]:
-    """Return the features of each time point of one movie, with the reasons of the empty ones."""
+    """Return each time point's features, the reasons of the empty ones and the black time points.
+
+    A black time point (every pixel 0) disturbs every window that holds it; it is only reported.
+    """
     calibration = plan_.calibrations[selection.relative_path]
     half = plan_.flow.half_window
     held: dict[int, np.ndarray] = {}
@@ -280,17 +297,26 @@ def _measure_movie(inputs: RunInputs, selection: object, plan_: Plan) -> list[di
             brightness["brightness_change_per_frame"],
             "the mean intensity of the time point is not above 0",
         )
-        rows.append({"t": t, "values": found.values, "undefined": found.undefined})
+        means = brightness["window_mean_intensity"]
+        black = {t - half + i for i, mean in enumerate(means) if mean == 0}
+        rows.append({"t": t, "values": found.values, "undefined": found.undefined, "black": black})
     return rows
 
 
 def measure(inputs: RunInputs, chosen: Sequence[object], plan_: Plan, folder: Path) -> list[str]:
-    """Measure every movie, write the tables into ``folder`` and return the movies that failed."""
+    """Measure every movie, write the tables into ``folder`` and return the movies that failed.
+
+    Raises
+    ------
+    InputError
+        ``NOTHING_MEASURED``: every movie failed. Nothing is written.
+    """
     definitions = plan_.definitions
     scale = velocity_scale(next(iter(plan_.calibrations.values())))
     names = {d.name: plan_.column(d, scale) for d in definitions}
     calculation = "2d" if plan_.flow.mode == "xy_per_slice" else "3d"
     fields, over_time, undefined, failed = [], [], [], []
+    black, changing = {}, []
     for selection in chosen:
         path = selection.relative_path
         who = {**dict(zip(KEY, selection.key, strict=True)), **canonical_ids(selection)}
@@ -305,25 +331,44 @@ def measure(inputs: RunInputs, chosen: Sequence[object], plan_: Plan, folder: Pa
             continue
         step = plan_.calibrations[path].frame_interval
         means, reasons = aggregate_fov([row["values"] for row in rows], definitions)
-        about = {"qc_calculation": calculation, "qc_time_points_measured": len(rows)}
+        dark = sorted(set().union(*(row["black"] for row in rows)))
+        if dark:
+            black[path] = dark
+        if marked_brightness_change(
+            row["values"]["qc_brightness_change_per_frame"] for row in rows
+        ):
+            changing.append(path)
+        about = {
+            "qc_calculation": calculation,
+            "qc_time_points_measured": sum(
+                math.isfinite(row["values"][MEASURES[0]]) for row in rows
+            ),
+            "qc_black_time_points": len(dark),
+        }
         fields.append({**who, **{names[k]: means[k] for k in names}, **about})
         undefined += [
             {**who, "t": None, "column": names[k], "reason": why} for k, why in reasons.items()
         ]
         for row in rows:
             time = {"t": row["t"], "time_min": row["t"] * step if step else None}
-            over_time.append({**who, **time, **{names[k]: row["values"][k] for k in names}})
+            used = {"qc_black_time_points_used": len(row["black"])}
+            over_time.append({**who, **time, **{names[k]: row["values"][k] for k in names}, **used})
             undefined += [
                 {**who, "t": row["t"], "column": names[k], "reason": why}
                 for k, why in row["undefined"].items()
                 if k in names
             ]
+    if not fields:
+        reasons = "\n".join(f"- {row['image']}: {row['reason']}" for row in failed)
+        raise InputError(f"NOTHING_MEASURED: no movie could be measured.\n{reasons}")
     _write(folder, fields, over_time, undefined, failed, names)
     units = {"lateral": scale.lateral_unit, "axial": scale.axial_unit}
     described = [replace(d, name=names[d.name]) for d in fov_dictionary(definitions)]
     described = [replace(d, unit=units.get(d.unit, d.unit)) for d in described]
     write_json(folder / "columns.json", {"columns": dictionary_records(described)})
-    _warn_brightness(fields)
+    broken = [row["image"] for row in failed if row["image"] not in plan_.too_short]
+    for message in _result_warnings(broken, black, changing):
+        warnings.warn(message, UserWarning, stacklevel=3)
     return [row["image"] for row in failed]
 
 
@@ -349,15 +394,29 @@ def _write(
         write_csv(folder / f"{name}.csv", table)
 
 
-def _warn_brightness(fields: Sequence[Mapping[str, object]]) -> None:
-    """Warn when the brightness of a movie changes enough to look like movement."""
-    column = "qc_brightness_change_per_frame"
-    changing = [row["position_id"] for row in fields if abs(row[column]) > WARNING_CHANGE_PER_FRAME]
-    if changing:
-        warnings.warn(
-            f"In {len(changing)} of {len(fields)} movies the brightness changes by more than "
-            f"{WARNING_CHANGE_PER_FRAME:.0%} per time point, and part of it is read as movement: "
-            f"see {column} in fields.csv, and the setting brightness_correction.",
-            UserWarning,
-            stacklevel=4,
+def _result_warnings(
+    broken: Sequence[str], black: Mapping[str, Sequence[int]], changing: Sequence[str]
+) -> list[str]:
+    """Return what to tell after measuring; each message names the movies."""
+    found = []
+    if broken:
+        found.append(
+            f"{len(broken)} movie(s) could not be measured and give no row: {', '.join(broken)}. "
+            "failed_images.csv says why."
         )
+    if black:
+        listed = "; ".join(f"{p} (t = {', '.join(map(str, t))})" for p, t in black.items())
+        found.append(
+            f"{len(black)} movie(s) have a black time point (every pixel is 0): {listed}. Its own "
+            "speed is 0, or empty with an intensity limit, and the time points near it look too "
+            "fast. All of them are still in the averages of fields.csv: see qc_black_time_points "
+            "there, and the curve in fields_over_time.csv, before you use these movies."
+        )
+    if changing:
+        found.append(
+            f"In {len(changing)} movie(s) the brightness changes by more than "
+            f"{WARNING_CHANGE_PER_FRAME:.0%} per time point, and part of it can be read as "
+            f"movement: {', '.join(changing)}. See qc_brightness_change_per_frame in "
+            "fields_over_time.csv, and the setting brightness_correction."
+        )
+    return found

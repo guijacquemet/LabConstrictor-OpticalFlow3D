@@ -1,7 +1,8 @@
 """Measure the movement in a preprocessing run: one table with one row for each field (I/O).
 
 :func:`run_folder` follows the order every MorphoBricks program follows (MorphoBricks-Spec ADR
-0007). Every refusal comes before a pixel is read and before anything is written:
+0007). Every refusal comes before a pixel is read, except when no movie can be measured; then
+nothing is written either:
 
 1. open the run and check it against ``morphobricks_consumer.toml``;
 2. the settings (``defaults.toml``, ``entry_settings.json``), every problem at once;
@@ -33,6 +34,7 @@ from morphobricks_preprocessing import (
     default_output,
     entry_setting_invalid,
     output_files,
+    pass_findings_on,
     publish,
     read_declaration,
     recorded_settings,
@@ -125,8 +127,9 @@ def run_folder(
     ------
     RunInputsError, EntryError
         The refusals of preprocessing and of the settings, each with its code.
-    MovementInputError
-        ``CALIBRATION_REFUSED`` or ``TOO_FEW_TIME_POINTS``, before any pixel is read.
+    InputError
+        ``CALIBRATION_REFUSED``, before any pixel is read; ``NOTHING_MEASURED``, when every movie
+        failed.
     """
     inputs = RunInputs.open(run_folder, experiment_root)
     inputs.check_consumer_file(BRICK_ID)
@@ -164,6 +167,7 @@ def run_folder(
     staging = staging_folder(target)
     try:
         failed = entry_measure.measure(inputs, chosen, plan, staging)
+        pass_findings_on(inputs, staging, "OpticalFlow3D Profiler")
         text = settings_used_text(found.record())
         (staging / "settings_used.toml").write_text(text, encoding="utf-8", newline="\n")
         written = record(output_files(staging), failed)
