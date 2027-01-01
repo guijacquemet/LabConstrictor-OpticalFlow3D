@@ -66,7 +66,12 @@ share of the region that was measured, and stays near 0.1 with the default setti
 
 ## What the speeds are
 
-- **2D calculation: close to the true speed** on drawn movies (93 to 96 %).
+- **2D calculation, cells moving together: close to the true speed** on drawn movies (90 to 96 %).
+- **2D calculation, touching cells moving in all directions: too slow** (52 to 93 %, 73 % on
+  average), probably because opposite movements cancel where cells overlap. So a change from
+  disordered to common movement also looks like faster movement: in one drawn experiment the true
+  difference was 1.9 times, and the measured one 2.5 times. Read the speed with
+  `xy_angular_dispersion` and the coherence.
 - **3D calculation: not the true speed** (67 to 82 %), and the share depends on the size of the
   cells. Compare conditions; do not quote the speed itself.
 - `calculation = "auto"` uses 2D for movies without Z and when the slices are more than 3 pixel
