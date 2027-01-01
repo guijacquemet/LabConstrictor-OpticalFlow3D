@@ -28,7 +28,7 @@ llvmlite==0.50.0
 matplotlib==3.10.3
 matplotlib-inline==0.2.2
 morphobricks-normalization @ git+https://github.com/CellMigrationLab/morphobricks-normalization.git@672a1c9a2fcac71912c4b83a0c5652a0cef36400
-morphobricks-preprocessing @ git+https://github.com/CellMigrationLab/morphobricks-preprocessing.git@v0.12.0  # resolved: git+https://github.com/CellMigrationLab/morphobricks-preprocessing.git@8b69aa4ac9be4b4abc4fc1b1a83f6191b5df41a9
+morphobricks-preprocessing @ git+https://github.com/CellMigrationLab/morphobricks-preprocessing.git@v0.13.0a1  # resolved: git+https://github.com/CellMigrationLab/morphobricks-preprocessing.git@63a86e3b6b5a82637a254e92dffaf882ff78bbd9
 morphocoverage @ git+https://github.com/CellMigrationLab/MorphoCoverage@209b9be40a14aef5a5e244a8d031a4828f1e96ef
 natsort==8.4.0
 numba==0.68.1

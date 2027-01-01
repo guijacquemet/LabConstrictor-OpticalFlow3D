@@ -9,12 +9,12 @@ dependency** pinned to a commit (all MIT licence, CellMigrationLab).
 
 | Convention | Source | Commit | Profiler module |
 |---|---|---|---|
-| Folder layout, labels, `position_id` | morphobricks-preprocessing `discover_experiment`, `position_id`, `check_identity_text` (contract §1), **imported** | release `v0.12.0` | `discovery.py` (turns the result into the profiler's table; refuses OME-Zarr) |
-| Pixels: the planes of the time points asked for | morphobricks-preprocessing `read_plane`, `AxisMapping`, **imported** | release `v0.12.0` | `image_io.py` (`read_frames` stacks them as TZYX, values unchanged) |
-| Image headers: axes, shape, pixel type, physical sizes; experiment-wide header checks | morphobricks-preprocessing `inspect_tiff`, `header_axes`, `check_metadata(files, allow_z=True)` (contract §20), **imported** | release `v0.12.0` | `image_io.py`, `experiment_check.py` |
+| Folder layout, labels, `position_id` | morphobricks-preprocessing `discover_experiment`, `position_id`, `check_identity_text` (contract §1), **imported** | release `v0.13.0a1` | `discovery.py` (turns the result into the profiler's table; refuses OME-Zarr) |
+| Pixels: the planes of the time points asked for | morphobricks-preprocessing `read_plane`, `AxisMapping`, **imported** | release `v0.13.0a1` | `image_io.py` (`read_frames` stacks them as TZYX, values unchanged) |
+| Image headers: axes, shape, pixel type, physical sizes; experiment-wide header checks | morphobricks-preprocessing `inspect_tiff`, `header_axes`, `check_metadata(files, allow_z=True)` (contract §20), **imported** | release `v0.13.0a1` | `image_io.py`, `experiment_check.py` |
 | Feature column names | MorphoFeature `src/morphofeature/naming.py` (decision D09) | `7537a06` (2026-11-22) | `naming.py` |
 | Condition statistics and report | MorphoCoverage (`report`, `html_report`), **imported** | `209b9be` (2026-11-18) | `coverage.py` |
-| Brightness trend and corrections | morphobricks-normalization `time_series` (contract §3.7, plan N72), **imported** | release `v0.13.0` = commit `672a1c9`, the one preprocessing v0.12.0 requires (`time_series` unchanged since v0.8.0) | `brightness.py` (central frame of each flow window as the reference) |
+| Brightness trend and corrections | morphobricks-normalization `time_series` (contract §3.7, plan N72), **imported** | release `v0.13.0` = commit `672a1c9`, the one preprocessing v0.13.0a1 requires (`time_series` unchanged since v0.8.0) | `brightness.py` (central frame of each flow window as the reference) |
 
 ## Experiment folder
 
