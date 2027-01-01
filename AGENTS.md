@@ -9,7 +9,8 @@ Guidance for AI agents and people changing this repository.
     `experiment`, `naming`, `brightness`, `foreground`, `synthetic`;
   - **I/O:** `image_io`, `discovery`, `experiment_check`, `flow_backend`, `flow_store`, `results`,
     `analysis`, `coverage` (MorphoCoverage input and report), `figures`, `qc_export`;
-  - **orchestration:** `pipeline`, `demo`;
+  - **orchestration:** `pipeline`, `demo`; `entry` and `entry_measure` (`run_folder`: a
+    preprocessing run in, one table with one row for each field out; same calculation);
   - **UI:** `notebook_ui` (sections 1-2), `notebook_analysis_ui` (sections 3-4 and the demo),
     `progress` (tqdm bars), `report_link` (opens the report in a new tab).
 - `src/opticalflow3d_profiler/_upstream/calc_flow.py`: an **unchanged** copy of OpticalFlow3D at

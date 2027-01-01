@@ -1,0 +1,14 @@
+{
+  "common.device": {"type": "string", "allowed": ["cpu"], "required": "always"},
+  "entry.channel_id": {"type": "string", "allowed": {"from_folder": "channel_ids"}, "required": "always"},
+  "entry.calculation": {"type": "string", "allowed": ["auto", "2d", "3d"], "required": "always"},
+  "entry.smoothing_px": {"type": "number", "required": "always"},
+  "entry.smoothing_frames": {"type": "number", "required": "always"},
+  "entry.neighbourhood_px": {"type": "number", "required": "always"},
+  "entry.brightness_correction": {"type": "string", "allowed": ["none", "global_mean", "histogram_match"], "required": "always"},
+  "entry.intensity_limit": {"type": "number", "required": "never"},
+  "entry.reliability": {"type": "string", "allowed": ["percentile", "absolute", "none"], "required": "always"},
+  "entry.reliability_value": {"type": "number", "required": "always"},
+  "entry.area_size_px": {"type": "integer", "required": "always"},
+  "entry.depth_speed": {"type": "boolean", "required": "always"}
+}

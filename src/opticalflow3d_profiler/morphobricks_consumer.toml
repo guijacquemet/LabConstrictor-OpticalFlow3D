@@ -1,0 +1,16 @@
+# What this program accepts from a preprocessing run (MorphoBricks-Spec ADR 0009). Preprocessing reads
+# this file when a run names the program, and run_folder checks the same file again.
+# A time step cannot be asked for here (the format has no key for it): without one, speeds stay in
+# pixels per frame and the columns say so.
+schema = "morphobricks-consumer"
+schema_version = 1
+consumer = "opticalflow3d_profiler"
+display_name = "OpticalFlow3D Profiler"
+
+[dimensions]
+multichannel_support = true # one channel is measured; entry.channel_id says which
+rgb_support = false
+time_support = true
+volume_support = "volumes"
+mixed_volume_support = false
+requires_calibration = []

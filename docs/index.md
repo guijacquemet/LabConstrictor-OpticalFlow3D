@@ -15,6 +15,7 @@ with [MorphoCoverage](https://github.com/CellMigrationLab/MorphoCoverage).
 |---|---|
 | Install the app and organise your images | [Getting started](getting_started.md) |
 | Run the notebook, section by section (every setting explained), or fix an error | [Workflow](workflow.md) |
+| Measure a preprocessing run from Python, without the notebook (first alpha) | [Measure movement from Python](python.md) |
 | Know what each column means | [Feature glossary](features.md) (every feature, generated from the code) |
 | Find your files, check the quality, interpret a comparison, know the limits | [Results](results.md) |
 | See the calculations behind every feature | [How it works](theory.md) |
