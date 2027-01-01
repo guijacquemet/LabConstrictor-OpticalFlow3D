@@ -52,6 +52,9 @@ setup(
     project_urls={"Source": f"https://github.com/{REPOSITORY}"} if REPOSITORY else {},
     package_dir={"": "src"},
     packages=find_packages(where="src"),
+    # The settings of run_folder and what it accepts; preprocessing finds the latter by the entry point.
+    package_data={"opticalflow3d_profiler": ["*.toml", "*.json"]},
+    entry_points={"morphobricks.consumers": ["opticalflow3d_profiler = opticalflow3d_profiler"]},
     python_requires=">=3.11",
     install_requires=read_requirements(),
 )

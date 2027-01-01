@@ -1,0 +1,62 @@
+# The settings of run_folder (MorphoBricks-Spec ADR 0011): one table for each, with its help, its
+# unit and, unless it is off, its default. Types and allowed values are in entry_settings.json.
+# The numbers of the method (smoothing, neighbourhood) are the published program's own defaults.
+settings_version = 1
+
+[common.device]
+default = "cpu"
+unit = ""
+help = "Compute device: the processor only."
+
+[entry.channel_id]
+unit = ""
+help = "The channel whose movement is measured. Filled in when the run has one channel."
+
+[entry.calculation]
+default = "auto"
+unit = ""
+help = "3d: each Z-stack as a whole. 2d: each slice by itself. auto: 2d for movies without Z, and for Z-stacks whose slices are more than 3 pixel sizes apart; else 3d."
+
+[entry.smoothing_px]
+default = 3.0
+unit = "px"
+help = "Smoothing in space before the calculation (the method's xyzSig)."
+
+[entry.smoothing_frames]
+default = 1.0
+unit = "frames"
+help = "Smoothing in time (the method's tSig). Each value uses 6 times this plus 1 time points: 7 with the default."
+
+[entry.neighbourhood_px]
+default = 4.0
+unit = "px"
+help = "Size of the neighbourhood that is assumed to move together (the method's wSig)."
+
+[entry.brightness_correction]
+default = "none"
+unit = ""
+help = "none; global_mean: every time point is scaled to the same mean; histogram_match: every time point gets the same histogram. Only the input of the calculation changes."
+
+[entry.intensity_limit]
+unit = "stored intensity"
+help = "Measure only where the image is brighter than this. Off by default: the whole image is measured, and the cell size check has no value."
+
+[entry.reliability]
+default = "percentile"
+unit = ""
+help = "Which directions are kept. percentile: the most reliable part of each time point; absolute: those above one value for every movie; none: all."
+
+[entry.reliability_value]
+default = 90.0
+unit = ""
+help = "percentile: 90 keeps the most reliable tenth, as in the published example. absolute: the value itself, which depends on the brightness of your images."
+
+[entry.area_size_px]
+default = 128
+unit = "px"
+help = "Side of the square areas compared for the variation between areas."
+
+[entry.depth_speed]
+default = false
+unit = ""
+help = "Add the mean speed in depth, marked experimental. It needs the 3d calculation."

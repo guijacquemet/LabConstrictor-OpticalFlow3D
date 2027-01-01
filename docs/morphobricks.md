@@ -46,7 +46,8 @@ dependency** pinned to a commit (all MIT licence, CellMigrationLab).
 - Masks are not used: there is no masks folder and no `mask_path`. The foreground is an
   intensity threshold, or none (whole image).
 - The MorphoBricks description files (`morphobricks.toml`, `experiment_design.csv`) are not
-  read.
+  read by the notebook. [`run_folder`](python.md) reads them through a preprocessing run, and its
+  columns also name the channel and, for a speed, the unit.
 
 From Python, a metadata table with the same columns plus `image_path` is accepted by
 `experiment.validate_metadata` (a pandas DataFrame); the notebook reads experiment folders only.
